@@ -1,0 +1,901 @@
+<title>Backlog de Conteúdo — Expad</title>
+<style>
+  :root{
+    --bg:#0D1013;
+    --surface:#15181D;
+    --surface-2:#1B1F26;
+    --line:#262B33;
+    --text:#EDEFF2;
+    --text-muted:#8B93A0;
+    --text-faint:#5B626D;
+    --accent-orange:#FF8F4D;
+    --accent-blue:#7C9CFF;
+    --accent-green:#47D6A6;
+    --accent-yellow:#FFD166;
+    --shadow: 0 1px 0 rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.5);
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#EEF1F4;
+      --surface:#FFFFFF;
+      --surface-2:#F5F7F9;
+      --line:#DDE2E8;
+      --text:#12151A;
+      --text-muted:#5B6472;
+      --text-faint:#8891A0;
+      --accent-orange:#D9601F;
+      --accent-blue:#4A5FD9;
+      --accent-green:#0F9A73;
+      --accent-yellow:#B8860B;
+      --shadow: 0 1px 0 rgba(20,25,35,.04), 0 8px 20px -14px rgba(20,25,35,.25);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0D1013; --surface:#15181D; --surface-2:#1B1F26; --line:#262B33;
+    --text:#EDEFF2; --text-muted:#8B93A0; --text-faint:#5B626D;
+    --accent-orange:#FF8F4D; --accent-blue:#7C9CFF; --accent-green:#47D6A6; --accent-yellow:#FFD166;
+    --shadow: 0 1px 0 rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.5);
+  }
+  :root[data-theme="light"]{
+    --bg:#EEF1F4; --surface:#FFFFFF; --surface-2:#F5F7F9; --line:#DDE2E8;
+    --text:#12151A; --text-muted:#5B6472; --text-faint:#8891A0;
+    --accent-orange:#D9601F; --accent-blue:#4A5FD9; --accent-green:#0F9A73; --accent-yellow:#B8860B;
+    --shadow: 0 1px 0 rgba(20,25,35,.04), 0 8px 20px -14px rgba(20,25,35,.25);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .mono{
+    font-family:ui-monospace,"SF Mono","Cascadia Code","Roboto Mono","JetBrains Mono",Menlo,monospace;
+  }
+  .wrap{
+    max-width:1280px;
+    margin:0 auto;
+    padding:28px 20px 80px;
+  }
+
+  /* ---------- Header ---------- */
+  header.top{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    margin-bottom:28px;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent-orange);
+    font-weight:700;
+    margin:0 0 8px;
+  }
+  h1{
+    font-family:ui-monospace,"SF Mono","Cascadia Code","Roboto Mono",monospace;
+    font-size:clamp(22px,3vw,32px);
+    letter-spacing:-0.01em;
+    margin:0;
+    font-weight:700;
+  }
+  .subtitle{
+    color:var(--text-muted);
+    font-size:14px;
+    margin:8px 0 0;
+    max-width:52ch;
+    line-height:1.5;
+  }
+  button.primary{
+    background:var(--text);
+    color:var(--bg);
+    border:none;
+    border-radius:8px;
+    padding:11px 18px;
+    font-size:13px;
+    font-weight:700;
+    font-family:inherit;
+    cursor:pointer;
+    letter-spacing:.01em;
+    white-space:nowrap;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  button.primary:hover{opacity:.85;}
+  button.primary:active{transform:scale(.97);}
+  button.primary:focus-visible, .card:focus-visible, .chip:focus-visible, .icon-btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{
+    outline:2px solid var(--accent-blue);
+    outline-offset:2px;
+  }
+
+  /* ---------- Funnel ---------- */
+  .funnel{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:20px;
+  }
+  .funnel-label{
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin-bottom:6px;
+  }
+  .funnel-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .funnel-bar-track{
+    flex:1;
+    height:20px;
+    display:flex;
+    align-items:center;
+  }
+  .funnel-bar{
+    height:10px;
+    border-radius:5px;
+    min-width:6px;
+    transition:width .3s ease;
+  }
+  .funnel-name{
+    width:100px;
+    flex:none;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--text-muted);
+  }
+  .funnel-count{
+    width:28px;
+    flex:none;
+    text-align:right;
+    font-size:12px;
+    font-weight:700;
+    color:var(--text);
+  }
+
+  /* ---------- Filters ---------- */
+  .filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:22px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text-muted);
+    font-size:12px;
+    font-family:inherit;
+    padding:7px 13px;
+    border-radius:999px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .chip .dot{width:7px;height:7px;border-radius:50%;}
+  .chip.active{
+    color:var(--text);
+    border-color:var(--text);
+    background:var(--surface-2);
+  }
+
+  /* ---------- Board ---------- */
+  .board{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+    align-items:start;
+  }
+  .column{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:12px;
+    min-height:120px;
+    display:flex;
+    flex-direction:column;
+  }
+  .column.dragover{
+    border-color:var(--accent-blue);
+    background:var(--surface-2);
+  }
+  .column-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:4px 4px 10px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:10px;
+  }
+  .column-title{
+    font-family:ui-monospace,"SF Mono","Cascadia Code","Roboto Mono",monospace;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .column-sub{
+    display:block;
+    font-family:-apple-system,sans-serif;
+    text-transform:none;
+    letter-spacing:0;
+    font-size:11px;
+    font-weight:400;
+    color:var(--text-faint);
+    margin-top:2px;
+  }
+  .column-count{
+    font-family:ui-monospace,monospace;
+    font-size:12px;
+    color:var(--text-faint);
+  }
+  .cards-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    flex:1;
+    min-height:40px;
+  }
+  .empty-hint{
+    font-size:12px;
+    color:var(--text-faint);
+    padding:14px 6px;
+    text-align:center;
+    border:1px dashed var(--line);
+    border-radius:8px;
+  }
+  .add-ghost{
+    margin-top:10px;
+    background:transparent;
+    border:1px dashed var(--line);
+    color:var(--text-faint);
+    border-radius:8px;
+    padding:9px;
+    font-size:12px;
+    font-family:inherit;
+    cursor:pointer;
+    width:100%;
+  }
+  .add-ghost:hover{color:var(--text-muted);border-color:var(--text-faint);}
+
+  /* ---------- Card ---------- */
+  .card{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-left:3px solid var(--cat-color, var(--accent-orange));
+    border-radius:8px;
+    padding:12px 12px 10px;
+    cursor:grab;
+    box-shadow:var(--shadow);
+  }
+  .card:active{cursor:grabbing;}
+  .card.dragging{opacity:.4;}
+  .card-title{
+    font-size:13.5px;
+    font-weight:650;
+    line-height:1.35;
+    margin:0 0 5px;
+  }
+  .card-desc{
+    font-size:12.5px;
+    color:var(--text-muted);
+    line-height:1.5;
+    margin:0 0 10px;
+  }
+  .card-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+  }
+  .tag-row{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .tag{
+    font-size:10.5px;
+    font-family:ui-monospace,monospace;
+    padding:3px 7px;
+    border-radius:5px;
+    border:1px solid var(--line);
+    color:var(--text-muted);
+    background:var(--surface);
+    white-space:nowrap;
+  }
+  .card-actions{
+    display:flex;
+    align-items:center;
+    gap:2px;
+  }
+  .icon-btn{
+    background:none;
+    border:none;
+    color:var(--text-faint);
+    cursor:pointer;
+    padding:4px;
+    border-radius:5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .icon-btn:hover{color:var(--text);background:var(--surface);}
+  .icon-btn svg{width:13px;height:13px;}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(6,8,10,.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    width:100%;
+    max-width:460px;
+    padding:22px;
+    max-height:90vh;
+    overflow:auto;
+  }
+  .modal h2{
+    font-family:ui-monospace,monospace;
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    margin:0 0 16px;
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--text-faint);
+    margin-bottom:6px;
+  }
+  .field input, .field textarea, .field select{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:7px;
+    padding:9px 10px;
+    font-size:13.5px;
+    font-family:inherit;
+    resize:vertical;
+  }
+  .field textarea{min-height:70px;line-height:1.5;}
+  .field-row{display:flex;gap:10px;}
+  .field-row .field{flex:1;}
+  .modal-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:18px;
+    gap:10px;
+  }
+  .btn-ghost{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--text-muted);
+    border-radius:8px;
+    padding:10px 16px;
+    font-size:13px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .btn-danger{
+    background:none;
+    border:none;
+    color:#E0573F;
+    font-size:12.5px;
+    font-family:inherit;
+    cursor:pointer;
+    padding:6px 0;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--text);
+    color:var(--bg);
+    padding:11px 16px;
+    border-radius:8px;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:60;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+  .toast button{
+    background:none;
+    border:none;
+    color:var(--bg);
+    font-weight:700;
+    font-family:inherit;
+    text-decoration:underline;
+    cursor:pointer;
+    font-size:13px;
+  }
+
+  @media (max-width:920px){
+    .board{
+      grid-template-columns:1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Content Ops · Expad</p>
+      <h1>Backlog de Conteúdo</h1>
+      <p class="subtitle">Ideias, ângulos e analogias pra produção de conteúdo — do rascunho ao publicado, na mesma lógica de funil que a Expad rastreia pros clientes.</p>
+    </div>
+    <button class="primary" id="btnNew">+ Nova ideia</button>
+  </header>
+
+  <div class="funnel" id="funnel" aria-hidden="true"></div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="board" id="board"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Nova ideia</h2>
+    <form id="cardForm">
+      <div class="field">
+        <label for="fTitle">Título</label>
+        <input id="fTitle" required maxlength="90" placeholder="Ex: Analogia da Ferrari" />
+      </div>
+      <div class="field">
+        <label for="fDesc">Descrição / ângulo</label>
+        <textarea id="fDesc" maxlength="500" placeholder="Do que trata, qual o gancho, pra quem fala..."></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fCategoria">Categoria</label>
+          <input id="fCategoria" list="categoriaList" placeholder="Analogia, Storytelling..." />
+          <datalist id="categoriaList"></datalist>
+        </div>
+        <div class="field">
+          <label for="fFormato">Formato</label>
+          <input id="fFormato" list="formatoList" placeholder="Carrossel, Vídeo..." />
+          <datalist id="formatoList">
+            <option value="Carrossel"></option>
+            <option value="Vídeo"></option>
+            <option value="Reels"></option>
+            <option value="Post"></option>
+            <option value="Thread"></option>
+            <option value="Artigo"></option>
+          </datalist>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fEtapa">Etapa</label>
+        <select id="fEtapa"></select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="btnDelete" style="visibility:hidden;">Excluir ideia</button>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn-ghost" id="btnCancel">Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span id="toastMsg"></span>
+  <button id="toastUndo">Desfazer</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "expad-content-backlog-v1";
+
+  var STAGES = [
+    { id:"ideia",     label:"Ideia",     sub:"captação" },
+    { id:"roteiro",   label:"Roteiro",   sub:"qualificação" },
+    { id:"producao",  label:"Produção",  sub:"produção" },
+    { id:"publicado", label:"Publicado", sub:"conversão" }
+  ];
+
+  var CAT_PALETTE = ["--accent-orange","--accent-blue","--accent-green","--accent-yellow"];
+
+  var DEFAULTS = [
+    {
+      title:"Analogias da Expad em outros mercados",
+      desc:"O que é a Expad no Agro (fertilizante), na Indústria (catalisador) e em Serviços (acelerador). Série explicando o produto na linguagem de cada setor.",
+      categoria:"Analogia", formato:"Carrossel", etapa:"ideia"
+    },
+    {
+      title:"Mar calmo não faz marujo bom",
+      desc:"As dificuldades e desafios do dia a dia preparam o gestor pra ser melhor no futuro. Storytelling motivacional ligado à rotina de quem gerencia tráfego e leads.",
+      categoria:"Storytelling", formato:"Vídeo", etapa:"ideia"
+    },
+    {
+      title:"Analogia da Ferrari",
+      desc:"O gestor é o motorista. A Ferrari é a plataforma. O mercado é a pista. A Expad é o farol do cerro, guiando na parte que ninguém enxerga sozinho.",
+      categoria:"Analogia", formato:"Carrossel", etapa:"ideia"
+    },
+    {
+      title:"Analogia Fitness — alimentando o algoritmo",
+      desc:"Se você alimenta mal o algoritmo, ele não fica no shape; se alimenta certo (dados de conversão qualificados), ele performa. Paralelo com nutrição.",
+      categoria:"Analogia", formato:"Reels", etapa:"ideia"
+    },
+    {
+      title:"Como o Google organiza os anunciantes",
+      desc:"O funil real: Interações → Leads Brutos → Leads Qualificados → Leads Convertidos. Conteúdo educacional sobre por que mandar eventos qualificados pro algoritmo importa.",
+      categoria:"Educacional", formato:"Carrossel", etapa:"ideia"
+    }
+  ];
+
+  var state = load();
+  var currentFilter = "Todas";
+  var editingId = null;
+  var lastDeleted = null;
+  var toastTimer = null;
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    }catch(e){}
+    return DEFAULTS.map(function(c, i){
+      return Object.assign({ id:"seed-"+i }, c);
+    });
+  }
+
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function uid(){
+    return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  }
+
+  function categories(){
+    var set = {};
+    state.forEach(function(c){ if(c.categoria) set[c.categoria] = true; });
+    return Object.keys(set).sort();
+  }
+
+  function colorFor(cat){
+    if(!cat) return "var(--accent-orange)";
+    var h = 0;
+    for(var i=0;i<cat.length;i++){ h = (h*31 + cat.charCodeAt(i)) >>> 0; }
+    var v = CAT_PALETTE[h % CAT_PALETTE.length];
+    return "var(" + v + ")";
+  }
+
+  function esc(s){
+    var d = document.createElement("div");
+    d.textContent = s == null ? "" : s;
+    return d.innerHTML;
+  }
+
+  /* ---------- Render ---------- */
+
+  function render(){
+    renderFilters();
+    renderFunnel();
+    renderBoard();
+  }
+
+  function renderFilters(){
+    var host = document.getElementById("filters");
+    var cats = categories();
+    var chips = ["Todas"].concat(cats);
+    host.innerHTML = chips.map(function(c){
+      var active = c === currentFilter ? " active" : "";
+      var dot = c === "Todas" ? "" : '<span class="dot" style="background:'+colorFor(c)+'"></span>';
+      return '<button type="button" class="chip'+active+'" data-cat="'+esc(c)+'">'+dot+esc(c)+'</button>';
+    }).join("");
+    Array.prototype.forEach.call(host.querySelectorAll(".chip"), function(btn){
+      btn.addEventListener("click", function(){
+        currentFilter = btn.getAttribute("data-cat");
+        render();
+      });
+    });
+  }
+
+  function renderFunnel(){
+    var host = document.getElementById("funnel");
+    var counts = STAGES.map(function(s){
+      return state.filter(function(c){ return c.etapa === s.id; }).length;
+    });
+    var max = Math.max.apply(null, counts.concat([1]));
+    var rows = STAGES.map(function(s, i){
+      var pct = Math.round((counts[i] / max) * 100);
+      var color = i === STAGES.length - 1 ? "var(--accent-green)" : "var(--accent-orange)";
+      return '' +
+        '<div class="funnel-row">' +
+          '<span class="funnel-name mono">'+esc(s.label)+'</span>' +
+          '<span class="funnel-bar-track"><span class="funnel-bar" style="width:'+Math.max(pct,4)+'%;background:'+color+'"></span></span>' +
+          '<span class="funnel-count mono">'+counts[i]+'</span>' +
+        '</div>';
+    }).join("");
+    host.innerHTML = '<div class="funnel-label mono">Funil de produção — '+state.length+' ideia'+(state.length===1?'':'s')+' no total</div>' + rows;
+  }
+
+  function cardMatchesFilter(c){
+    return currentFilter === "Todas" || c.categoria === currentFilter;
+  }
+
+  function renderBoard(){
+    var board = document.getElementById("board");
+    board.innerHTML = "";
+    STAGES.forEach(function(stage, idx){
+      var col = document.createElement("div");
+      col.className = "column";
+      col.setAttribute("data-stage", stage.id);
+
+      var items = state.filter(function(c){ return c.etapa === stage.id && cardMatchesFilter(c); });
+
+      var head = document.createElement("div");
+      head.className = "column-head";
+      head.innerHTML =
+        '<span class="column-title">'+esc(stage.label)+'<span class="column-sub">'+esc(stage.sub)+'</span></span>' +
+        '<span class="column-count mono">'+items.length+'</span>';
+      col.appendChild(head);
+
+      var list = document.createElement("div");
+      list.className = "cards-list";
+
+      if(items.length === 0){
+        var hint = document.createElement("div");
+        hint.className = "empty-hint";
+        hint.textContent = "Nenhuma ideia aqui ainda";
+        list.appendChild(hint);
+      } else {
+        items.forEach(function(c){ list.appendChild(buildCard(c, idx)); });
+      }
+
+      col.appendChild(list);
+
+      var addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "add-ghost";
+      addBtn.textContent = "+ adicionar em " + stage.label.toLowerCase();
+      addBtn.addEventListener("click", function(){ openModal(null, stage.id); });
+      col.appendChild(addBtn);
+
+      col.addEventListener("dragover", function(e){
+        e.preventDefault();
+        col.classList.add("dragover");
+      });
+      col.addEventListener("dragleave", function(){ col.classList.remove("dragover"); });
+      col.addEventListener("drop", function(e){
+        e.preventDefault();
+        col.classList.remove("dragover");
+        var id = e.dataTransfer.getData("text/plain");
+        moveCard(id, stage.id);
+      });
+
+      board.appendChild(col);
+    });
+  }
+
+  function buildCard(c, stageIdx){
+    var card = document.createElement("div");
+    card.className = "card";
+    card.draggable = true;
+    card.tabIndex = 0;
+    card.style.setProperty("--cat-color", colorFor(c.categoria));
+    card.setAttribute("data-id", c.id);
+
+    var tags = "";
+    if(c.categoria) tags += '<span class="tag">'+esc(c.categoria)+'</span>';
+    if(c.formato) tags += '<span class="tag">'+esc(c.formato)+'</span>';
+
+    var canLeft = stageIdx > 0;
+    var canRight = stageIdx < STAGES.length - 1;
+
+    card.innerHTML =
+      '<p class="card-title">'+esc(c.title)+'</p>' +
+      (c.desc ? '<p class="card-desc">'+esc(c.desc)+'</p>' : '') +
+      '<div class="card-foot">' +
+        '<div class="tag-row">'+tags+'</div>' +
+        '<div class="card-actions">' +
+          '<button type="button" class="icon-btn" data-act="left" '+(canLeft?'':'disabled style="opacity:.25;cursor:default;"')+' title="Mover pra etapa anterior">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>' +
+          '</button>' +
+          '<button type="button" class="icon-btn" data-act="right" '+(canRight?'':'disabled style="opacity:.25;cursor:default;"')+' title="Mover pra próxima etapa">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>' +
+          '</button>' +
+          '<button type="button" class="icon-btn" data-act="edit" title="Editar">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+
+    card.addEventListener("dragstart", function(e){
+      card.classList.add("dragging");
+      e.dataTransfer.setData("text/plain", c.id);
+      e.dataTransfer.effectAllowed = "move";
+    });
+    card.addEventListener("dragend", function(){ card.classList.remove("dragging"); });
+
+    card.addEventListener("click", function(e){
+      var act = e.target.closest ? e.target.closest("[data-act]") : null;
+      if(act){
+        var a = act.getAttribute("data-act");
+        if(a === "left" && stageIdx > 0) moveCard(c.id, STAGES[stageIdx-1].id);
+        if(a === "right" && stageIdx < STAGES.length-1) moveCard(c.id, STAGES[stageIdx+1].id);
+        if(a === "edit") openModal(c.id);
+        return;
+      }
+      openModal(c.id);
+    });
+    card.addEventListener("keydown", function(e){
+      if(e.key === "Enter") openModal(c.id);
+    });
+
+    return card;
+  }
+
+  function moveCard(id, stageId){
+    var c = state.find(function(x){ return x.id === id; });
+    if(!c || c.etapa === stageId) return;
+    c.etapa = stageId;
+    save();
+    render();
+  }
+
+  /* ---------- Modal ---------- */
+
+  function fillEtapaSelect(selected){
+    var sel = document.getElementById("fEtapa");
+    sel.innerHTML = STAGES.map(function(s){
+      return '<option value="'+s.id+'"'+(s.id===selected?" selected":"")+'>'+esc(s.label)+'</option>';
+    }).join("");
+  }
+
+  function fillCategoriaList(){
+    var host = document.getElementById("categoriaList");
+    var defaults = ["Analogia","Storytelling","Educacional"];
+    var all = defaults.concat(categories().filter(function(c){ return defaults.indexOf(c) === -1; }));
+    host.innerHTML = all.map(function(c){ return '<option value="'+esc(c)+'"></option>'; }).join("");
+  }
+
+  function openModal(id, presetStage){
+    editingId = id;
+    var overlay = document.getElementById("overlay");
+    var title = document.getElementById("modalTitle");
+    var delBtn = document.getElementById("btnDelete");
+    fillCategoriaList();
+
+    if(id){
+      var c = state.find(function(x){ return x.id === id; });
+      if(!c) return;
+      title.textContent = "Editar ideia";
+      document.getElementById("fTitle").value = c.title || "";
+      document.getElementById("fDesc").value = c.desc || "";
+      document.getElementById("fCategoria").value = c.categoria || "";
+      document.getElementById("fFormato").value = c.formato || "";
+      fillEtapaSelect(c.etapa);
+      delBtn.style.visibility = "visible";
+    } else {
+      title.textContent = "Nova ideia";
+      document.getElementById("fTitle").value = "";
+      document.getElementById("fDesc").value = "";
+      document.getElementById("fCategoria").value = "";
+      document.getElementById("fFormato").value = "";
+      fillEtapaSelect(presetStage || "ideia");
+      delBtn.style.visibility = "hidden";
+    }
+
+    overlay.classList.add("open");
+    setTimeout(function(){ document.getElementById("fTitle").focus(); }, 30);
+  }
+
+  function closeModal(){
+    document.getElementById("overlay").classList.remove("open");
+    editingId = null;
+  }
+
+  document.getElementById("btnNew").addEventListener("click", function(){ openModal(null); });
+  document.getElementById("btnCancel").addEventListener("click", closeModal);
+  document.getElementById("overlay").addEventListener("click", function(e){
+    if(e.target.id === "overlay") closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") closeModal();
+  });
+
+  document.getElementById("cardForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var title = document.getElementById("fTitle").value.trim();
+    if(!title) return;
+    var data = {
+      title: title,
+      desc: document.getElementById("fDesc").value.trim(),
+      categoria: document.getElementById("fCategoria").value.trim(),
+      formato: document.getElementById("fFormato").value.trim(),
+      etapa: document.getElementById("fEtapa").value
+    };
+    if(editingId){
+      var c = state.find(function(x){ return x.id === editingId; });
+      Object.assign(c, data);
+    } else {
+      state.push(Object.assign({ id: uid() }, data));
+    }
+    save();
+    closeModal();
+    render();
+  });
+
+  document.getElementById("btnDelete").addEventListener("click", function(){
+    if(!editingId) return;
+    var idx = state.findIndex(function(x){ return x.id === editingId; });
+    if(idx === -1) return;
+    lastDeleted = { item: state[idx], index: idx };
+    state.splice(idx, 1);
+    save();
+    closeModal();
+    render();
+    showToast("Ideia excluída");
+  });
+
+  /* ---------- Toast / undo ---------- */
+
+  function showToast(msg){
+    var toast = document.getElementById("toast");
+    document.getElementById("toastMsg").textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); lastDeleted = null; }, 5000);
+  }
+
+  document.getElementById("toastUndo").addEventListener("click", function(){
+    if(!lastDeleted) return;
+    state.splice(Math.min(lastDeleted.index, state.length), 0, lastDeleted.item);
+    lastDeleted = null;
+    save();
+    render();
+    document.getElementById("toast").classList.remove("show");
+    clearTimeout(toastTimer);
+  });
+
+  render();
+})();
+</script>
