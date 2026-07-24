@@ -109,9 +109,19 @@
   }
   button.primary:hover{opacity:.85;}
   button.primary:active{transform:scale(.97);}
-  button.primary:focus-visible, .card:focus-visible, .chip:focus-visible, .icon-btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{
+  button.primary:focus-visible, .card:focus-visible, .chip:focus-visible, .icon-btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .btn-ghost:focus-visible{
     outline:2px solid var(--accent-blue);
     outline-offset:2px;
+  }
+  .header-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .btn-ghost.small{
+    padding:9px 13px;
+    font-size:12.5px;
   }
 
   /* ---------- Funnel ---------- */
@@ -462,7 +472,11 @@
       <h1>Backlog de Conteúdo</h1>
       <p class="subtitle">Ideias, ângulos e analogias pra produção de conteúdo — do rascunho ao publicado, na mesma lógica de funil que a Expad rastreia pros clientes.</p>
     </div>
-    <button class="primary" id="btnNew">+ Nova ideia</button>
+    <div class="header-actions">
+      <button class="btn-ghost small" id="btnSync" type="button" title="Buscar a versão publicada (data.json) e substituir o que está só neste navegador">↻ Sincronizar</button>
+      <button class="btn-ghost small" id="btnExport" type="button" title="Baixar data.json com o estado atual, pra publicar pro time">⇩ Exportar</button>
+      <button class="primary" id="btnNew">+ Nova ideia</button>
+    </div>
   </header>
 
   <div class="funnel" id="funnel" aria-hidden="true"></div>
@@ -566,13 +580,19 @@
     }
   ];
 
-  var state = load();
+  var state = [];
   var currentFilter = "Todas";
   var editingId = null;
   var lastDeleted = null;
   var toastTimer = null;
 
-  function load(){
+  function seedDefaults(){
+    return DEFAULTS.map(function(c, i){
+      return Object.assign({ id:"seed-"+i }, c);
+    });
+  }
+
+  function loadLocal(){
     try{
       var raw = localStorage.getItem(STORAGE_KEY);
       if(raw){
@@ -580,8 +600,27 @@
         if(Array.isArray(parsed) && parsed.length) return parsed;
       }
     }catch(e){}
-    return DEFAULTS.map(function(c, i){
-      return Object.assign({ id:"seed-"+i }, c);
+    return null;
+  }
+
+  function fetchPublished(){
+    return fetch("./data.json", { cache:"no-store" })
+      .then(function(r){ if(!r.ok) throw new Error("no data.json"); return r.json(); })
+      .then(function(data){ return (Array.isArray(data) && data.length) ? data : null; })
+      .catch(function(){ return null; });
+  }
+
+  function boot(){
+    var cached = loadLocal();
+    if(cached){
+      state = cached;
+      render();
+      return;
+    }
+    fetchPublished().then(function(published){
+      state = published || seedDefaults();
+      save();
+      render();
     });
   }
 
@@ -873,17 +912,19 @@
     save();
     closeModal();
     render();
-    showToast("Ideia excluída");
+    showToast("Ideia excluída", { undo:true });
   });
 
   /* ---------- Toast / undo ---------- */
 
-  function showToast(msg){
+  function showToast(msg, opts){
+    opts = opts || {};
     var toast = document.getElementById("toast");
     document.getElementById("toastMsg").textContent = msg;
+    document.getElementById("toastUndo").style.display = opts.undo ? "" : "none";
     toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toast.classList.remove("show"); lastDeleted = null; }, 5000);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); if(opts.undo) lastDeleted = null; }, 5000);
   }
 
   document.getElementById("toastUndo").addEventListener("click", function(){
@@ -896,6 +937,32 @@
     clearTimeout(toastTimer);
   });
 
-  render();
+  /* ---------- Publicar (exportar / sincronizar) ---------- */
+
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "data.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("data.json baixado — rode ./publicar.sh pra publicar pro time");
+  });
+
+  document.getElementById("btnSync").addEventListener("click", function(){
+    if(!window.confirm("Isso substitui as edições feitas só neste navegador pela versão publicada (data.json). Continuar?")) return;
+    fetchPublished().then(function(published){
+      if(!published){ showToast("Não consegui buscar a versão publicada"); return; }
+      state = published;
+      save();
+      render();
+      showToast("Sincronizado com a versão publicada");
+    });
+  });
+
+  boot();
 })();
 </script>

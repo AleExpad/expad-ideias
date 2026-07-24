@@ -1,0 +1,42 @@
+[
+  {
+    "id": "seed-0",
+    "title": "Analogias da Expad em outros mercados",
+    "desc": "O que é a Expad no Agro (fertilizante), na Indústria (catalisador) e em Serviços (acelerador). Série explicando o produto na linguagem de cada setor.",
+    "categoria": "Analogia",
+    "formato": "Carrossel",
+    "etapa": "ideia"
+  },
+  {
+    "id": "seed-1",
+    "title": "Mar calmo não faz marujo bom",
+    "desc": "As dificuldades e desafios do dia a dia preparam o gestor pra ser melhor no futuro. Storytelling motivacional ligado à rotina de quem gerencia tráfego e leads.",
+    "categoria": "Storytelling",
+    "formato": "Vídeo",
+    "etapa": "ideia"
+  },
+  {
+    "id": "seed-2",
+    "title": "Analogia da Ferrari",
+    "desc": "O gestor é o motorista. A Ferrari é a plataforma. O mercado é a pista. A Expad é o farol do cerro, guiando na parte que ninguém enxerga sozinho.",
+    "categoria": "Analogia",
+    "formato": "Carrossel",
+    "etapa": "ideia"
+  },
+  {
+    "id": "seed-3",
+    "title": "Analogia Fitness — alimentando o algoritmo",
+    "desc": "Se você alimenta mal o algoritmo, ele não fica no shape; se alimenta certo (dados de conversão qualificados), ele performa. Paralelo com nutrição.",
+    "categoria": "Analogia",
+    "formato": "Reels",
+    "etapa": "ideia"
+  },
+  {
+    "id": "seed-4",
+    "title": "Como o Google organiza os anunciantes",
+    "desc": "O funil real: Interações → Leads Brutos → Leads Qualificados → Leads Convertidos. Conteúdo educacional sobre por que mandar eventos qualificados pro algoritmo importa.",
+    "categoria": "Educacional",
+    "formato": "Carrossel",
+    "etapa": "ideia"
+  }
+]
