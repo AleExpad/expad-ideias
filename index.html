@@ -474,7 +474,7 @@
     </div>
     <div class="header-actions">
       <button class="btn-ghost small" id="btnSync" type="button" title="Buscar a versão publicada (data.json) e substituir o que está só neste navegador">↻ Sincronizar</button>
-      <button class="btn-ghost small" id="btnExport" type="button" title="Baixar data.json com o estado atual, pra publicar pro time">⇩ Exportar</button>
+      <button class="btn-ghost small" id="btnExport" type="button" title="Salvar data.json com o estado atual (na pasta do site, se possível), pra publicar pro time">⇩ Exportar</button>
       <button class="primary" id="btnNew">+ Nova ideia</button>
     </div>
   </header>
@@ -939,8 +939,8 @@
 
   /* ---------- Publicar (exportar / sincronizar) ---------- */
 
-  document.getElementById("btnExport").addEventListener("click", function(){
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+  function downloadFallback(jsonStr){
+    var blob = new Blob([jsonStr], { type:"application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
@@ -949,7 +949,33 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast("data.json baixado — rode ./publicar.sh pra publicar pro time");
+    showToast("data.json baixado na pasta de downloads — rode ./publicar.sh pra publicar pro time");
+  }
+
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var jsonStr = JSON.stringify(state, null, 2);
+
+    // Chrome/Edge: salva direto na pasta do site (escolhida uma vez, lembrada depois),
+    // sem passar pela pasta de downloads.
+    if(window.showSaveFilePicker){
+      window.showSaveFilePicker({
+        id: "expad-ideias-data-json",
+        suggestedName: "data.json",
+        types: [{ description:"JSON", accept:{ "application/json":[".json"] } }]
+      }).then(function(handle){
+        return handle.createWritable().then(function(writable){
+          return writable.write(jsonStr).then(function(){ return writable.close(); });
+        });
+      }).then(function(){
+        showToast("data.json salvo — rode ./publicar.sh pra publicar pro time");
+      }).catch(function(err){
+        if(err && err.name === "AbortError") return; // usuário cancelou o picker
+        downloadFallback(jsonStr);
+      });
+      return;
+    }
+
+    downloadFallback(jsonStr);
   });
 
   document.getElementById("btnSync").addEventListener("click", function(){
